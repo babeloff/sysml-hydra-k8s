@@ -6,5 +6,24 @@ platforms = ["linux-64"]
 version = "0.1.0"
 
 [tasks]
+# Rust build tasks for sysmlv2-k8s
+build = { cmd = "cargo build", cwd = "sysmlv2-k8s" }
+build-release = { cmd = "cargo build --release", cwd = "sysmlv2-k8s" }
+test = { cmd = "cargo test", cwd = "sysmlv2-k8s" }
+check = { cmd = "cargo check", cwd = "sysmlv2-k8s" }
+clippy = { cmd = "cargo clippy", cwd = "sysmlv2-k8s" }
+fmt = { cmd = "cargo fmt", cwd = "sysmlv2-k8s" }
+fmt-check = { cmd = "cargo fmt --check", cwd = "sysmlv2-k8s" }
+clean = { cmd = "cargo clean", cwd = "sysmlv2-k8s" }
+doc = { cmd = "cargo doc --no-deps", cwd = "sysmlv2-k8s" }
+
+# CLI tool shortcuts
+sysml2yaml = { cmd = "cargo run --bin sysml2yaml --", cwd = "sysmlv2-k8s" }
+yaml2sysml = { cmd = "cargo run --bin yaml2sysml --", cwd = "sysmlv2-k8s" }
+
+# Example conversions
+example-sysml = { cmd = "cargo run --bin sysml2yaml -- examples/vehicle.sysml", cwd = "sysmlv2-k8s" }
+example-yaml = { cmd = "cargo run --bin sysml2yaml -- examples/vehicle.yaml", cwd = "sysmlv2-k8s" }
 
 [dependencies]
+rust = ">=1.70"
