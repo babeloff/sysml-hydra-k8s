@@ -1,0 +1,23 @@
+[package]
+name = "sysml-k8s"
+description = "Combined SysMLv2 to Kubernetes converter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+sysml-yaml = { workspace = true }
+sysml-hydra = { workspace = true }
+k8s-hydra = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+
+[[bin]]
+name = "sysml2k8s"
+path = "src/bin/sysml2k8s.rs"
+
+[[bin]]
+name = "k8s2sysml"
+path = "src/bin/k8s2sysml.rs"

@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sysml-yaml",
+    "crates/sysml-hydra",
+    "crates/k8s-hydra",
+    "crates/sysml-k8s",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["SysMLv2-K8s Contributors"]
+repository = "https://github.com/example/sysmlv2-k8s"
+
+[workspace.dependencies]
+# SysML parsing and interchange
+syster = { package = "syster-base", git = "https://github.com/jade-codes/syster-base", features = ["interchange"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+
+# CLI
+clap = { version = "4.4", features = ["derive"] }
+
+# Error handling
+thiserror = "1.0"
+anyhow = "1.0"
+
+# Utilities
+indexmap = { version = "2.0", features = ["serde"] }
+
+# Testing
+pretty_assertions = "1.4"
+
+# Workspace crates
+sysml-yaml = { path = "crates/sysml-yaml" }
+sysml-hydra = { path = "crates/sysml-hydra" }
+k8s-hydra = { path = "crates/k8s-hydra" }
+sysml-k8s = { path = "crates/sysml-k8s" }

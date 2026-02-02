@@ -1,0 +1,28 @@
+[package]
+name = "sysml-yaml"
+description = "SysMLv2 to YAML bidirectional converter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+syster = { workspace = true }
+serde = { workspace = true }
+serde_yaml = { workspace = true }
+serde_json = { workspace = true }
+clap = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+indexmap = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+
+[[bin]]
+name = "sysml2yaml"
+path = "src/bin/sysml2yaml.rs"
+
+[[bin]]
+name = "yaml2sysml"
+path = "src/bin/yaml2sysml.rs"

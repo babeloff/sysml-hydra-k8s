@@ -1,0 +1,196 @@
+# Example SysMLv2 Model in YAML format (syster interchange format)
+# This can be converted to XMI/JSON-LD using yaml2sysml
+
+metadata:
+  name: VehicleSystem
+  version: "1.0.0"
+  sysml_version: "2.0"
+
+roots:
+  - pkg-vehicle
+
+elements:
+  pkg-vehicle:
+    kind: Package
+    name: VehicleSystem
+    qualified_name: VehicleSystem
+    documentation: "A vehicle system model demonstrating SysML concepts"
+    owned_elements:
+      - def-engine
+      - def-transmission
+      - def-fuel-port
+      - usage-vehicle
+      - req-fuel-efficiency
+      - req-emissions
+
+  def-engine:
+    kind: PartDefinition
+    name: Engine
+    qualified_name: VehicleSystem::Engine
+    owner: pkg-vehicle
+    documentation: "Engine component definition"
+    owned_elements:
+      - attr-displacement
+      - attr-max-power
+      - port-fuel-in
+      - port-power-out
+
+  attr-displacement:
+    kind: AttributeUsage
+    name: displacement
+    qualified_name: VehicleSystem::Engine::displacement
+    owner: def-engine
+    properties:
+      type: "SI::Liter"
+      default_value: "2.0"
+
+  attr-max-power:
+    kind: AttributeUsage
+    name: maxPower
+    qualified_name: VehicleSystem::Engine::maxPower
+    owner: def-engine
+    properties:
+      type: "SI::Watt"
+      default_value: "150000"
+
+  port-fuel-in:
+    kind: PortUsage
+    name: fuelIn
+    qualified_name: VehicleSystem::Engine::fuelIn
+    owner: def-engine
+    properties:
+      direction: "in"
+
+  port-power-out:
+    kind: PortUsage
+    name: powerOut
+    qualified_name: VehicleSystem::Engine::powerOut
+    owner: def-engine
+    properties:
+      direction: "out"
+
+  def-transmission:
+    kind: PartDefinition
+    name: Transmission
+    qualified_name: VehicleSystem::Transmission
+    owner: pkg-vehicle
+    documentation: "Transmission component definition"
+    owned_elements:
+      - port-power-in
+      - port-torque-out
+
+  port-power-in:
+    kind: PortUsage
+    name: powerIn
+    qualified_name: VehicleSystem::Transmission::powerIn
+    owner: def-transmission
+    properties:
+      direction: "in"
+
+  port-torque-out:
+    kind: PortUsage
+    name: torqueOut
+    qualified_name: VehicleSystem::Transmission::torqueOut
+    owner: def-transmission
+    properties:
+      direction: "out"
+
+  def-fuel-port:
+    kind: PortDefinition
+    name: FuelPort
+    qualified_name: VehicleSystem::FuelPort
+    owner: pkg-vehicle
+
+  usage-vehicle:
+    kind: PartUsage
+    name: vehicle
+    qualified_name: VehicleSystem::vehicle
+    owner: pkg-vehicle
+    documentation: "The main vehicle assembly"
+    owned_elements:
+      - usage-engine
+      - usage-transmission
+      - usage-wheel
+      - conn-engine-trans
+
+  usage-engine:
+    kind: PartUsage
+    name: engine
+    qualified_name: VehicleSystem::vehicle::engine
+    owner: usage-vehicle
+    properties:
+      multiplicity_lower: 1
+      multiplicity_upper: 1
+
+  usage-transmission:
+    kind: PartUsage
+    name: transmission
+    qualified_name: VehicleSystem::vehicle::transmission
+    owner: usage-vehicle
+
+  usage-wheel:
+    kind: PartUsage
+    name: wheel
+    qualified_name: VehicleSystem::vehicle::wheel
+    owner: usage-vehicle
+    properties:
+      multiplicity_lower: 4
+      multiplicity_upper: 4
+
+  conn-engine-trans:
+    kind: ConnectionUsage
+    name: engineToTransmission
+    qualified_name: VehicleSystem::vehicle::engineToTransmission
+    owner: usage-vehicle
+    documentation: "Power flow from engine to transmission"
+
+  req-fuel-efficiency:
+    kind: RequirementDefinition
+    name: FuelEfficiency
+    short_name: REQ-001
+    qualified_name: VehicleSystem::FuelEfficiency
+    owner: pkg-vehicle
+    properties:
+      text: "The vehicle shall achieve a minimum fuel efficiency of 30 mpg"
+
+  req-emissions:
+    kind: RequirementDefinition
+    name: EmissionsCompliance
+    short_name: REQ-002
+    qualified_name: VehicleSystem::EmissionsCompliance
+    owner: pkg-vehicle
+    documentation: "Emissions compliance requirement"
+    owned_elements:
+      - req-nox-limit
+      - req-co-limit
+
+  req-nox-limit:
+    kind: RequirementUsage
+    name: NOxLimit
+    short_name: REQ-002a
+    qualified_name: VehicleSystem::EmissionsCompliance::NOxLimit
+    owner: req-emissions
+    properties:
+      text: "NOx emissions shall not exceed 30 mg/mile"
+
+  req-co-limit:
+    kind: RequirementUsage
+    name: COLimit
+    short_name: REQ-002b
+    qualified_name: VehicleSystem::EmissionsCompliance::COLimit
+    owner: req-emissions
+    properties:
+      text: "CO emissions shall not exceed 1.0 g/mile"
+
+relationships:
+  - id: rel-engine-spec
+    kind: Specialization
+    source: usage-engine
+    target: def-engine
+    owner: usage-vehicle
+
+  - id: rel-trans-spec
+    kind: Specialization
+    source: usage-transmission
+    target: def-transmission
+    owner: usage-vehicle
