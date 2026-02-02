@@ -1,0 +1,77 @@
+== Phase 3: Construct Hydra Schema Definitions for Kubernetes Manifests
+
+=== 3.1 Kubernetes API Analysis
+
+* [ ] Study Kubernetes API specification
+* [ ] Identify core resource types:
+** Workloads: Pod, Deployment, StatefulSet, DaemonSet, Job, CronJob
+** Services: Service, Ingress, NetworkPolicy
+** Config: ConfigMap, Secret
+** Storage: PersistentVolume, PersistentVolumeClaim, StorageClass
+** RBAC: Role, ClusterRole, RoleBinding, ServiceAccount
+** Cluster: Namespace, Node, ResourceQuota, LimitRange
+* [ ] Document resource relationships
+* [ ] Map to λG type system
+
+=== 3.2 Core Resource Schemas (Hydra Style)
+
+Define K8s types using hydra:
+
+ifdef::env-haskell[]
+[source,haskell]
+----
+include::{haskell-dir}K8s/Core.hs[]
+----
+endif::env-haskell[]
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}schemas/k8s/core.py[]
+----
+endif::env-python[]
+
+[source,python]
+----
+include::{python-dir}schemas/k8s/workloads.py[]
+----
+
+* [ ] Define workload resources:
+** Pod, Container, Volume specifications
+** Deployment, ReplicaSet strategies
+** StatefulSet, DaemonSet configurations
+* [ ] Define networking resources:
+** Service types and selectors
+** Ingress rules and backends
+** NetworkPolicy specifications
+* [ ] Define configuration resources:
+** ConfigMap and Secret structures
+** Environment variable mappings
+
+=== 3.3 Spec and Status Patterns
+
+* [ ] Model the spec/status pattern common to all resources
+* [ ] Define condition types and status reporting
+* [ ] Handle optional and defaulted fields
+* [ ] Document Kubernetes API conventions
+
+=== 3.4 Language Constraints (λG Model Definition)
+
+Define K8s as a λG model with language constraints:
+
+[source,haskell]
+----
+include::{haskell-dir}K8s/Model.hs[]
+----
+endif::env-haskell[]
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}schemas/k8s/model.py[]
+----
+ifdef::env-python[]
+
+* [ ] Encode Kubernetes validation rules
+* [ ] Resource naming constraints
+* [ ] Label and annotation limits
+* [ ] Cross-resource reference validation
+* [ ] Create comprehensive test suite

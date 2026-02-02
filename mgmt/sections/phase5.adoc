@@ -1,0 +1,84 @@
+== Phase 5: Construct Converter from Kubernetes Manifests to SysML
+
+=== 5.1 Code Generation Setup
+
+Configure Hydra to generate code from schemas:
+
+* [ ] Configure Hydra code generation:
+* [ ] Set up generation pipeline:
+ifdef::env-haskell[]
+----
+Hydra Schemas (λG-Core) → Generated Rust Types
+Hydra Coders → Generated Transformation Functions
+----
+* [ ] Integrate with Cargo build system (build.rs)
+* [ ] Create generation scripts and documentation
+endif::env-haskell[]
+
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}generate.py[]
+----
+
+* [ ] Set up generation pipeline in build process
+* [ ] Create generation scripts and documentation
+endif::env-python[]
+
+=== 5.2 K8s Parser Integration
+
+if::env-haskell[]
+* [ ] Use serde-saphyr for YAML parsing
+* [ ] Implement K8s manifest validation against λG schema
+* [ ] Handle multi-document YAML (---) as λG let-terms
+* [ ] Support common K8s tools output formats
+endif::env-haskell[]
+ifdef::env-python[]
+* [ ] Use ruamel.yaml for YAML parsing:
+[source,python]
+----
+include::{python-dir}parsers/k8s_parser.py[]
+----
+ifdef::env-python[]
+
+=== 5.3 Transformation Implementation
+
+* [ ] Generate transformation code from Hydra coders
+* [ ] Implement K8s → SysML converter:
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}converters/k8s_to_sysml.py[]
+----
+endif::env-python[]
+** Parse K8s YAML manifests into λG terms
+** Validate against K8s λG schema
+** Apply decode functions from coders
+** Generate SysMLv2 model output
+* [ ] Handle incremental/partial conversions
+* [ ] Support batch processing of manifest directories
+
+=== 5.4 CLI and Integration
+
+* [ ] Build command-line interface:
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}cli.py[]
+----
+endif::env-python[]
+* [ ] Add options:
+** `--recursive` - process directories recursively
+** `--merge` - merge into existing model
+** `--trace` - include traceability information
+** `--strict` - fail on lossy mappings
+* [ ] Create library API for programmatic use
+
+* [ ] Create library API for programmatic use
+
+=== 5.5 Testing and Validation
+
+* [ ] Test with real-world K8s manifests
+* [ ] Validate against popular Helm charts
+* [ ] Verify SysML output validity (syster parsing)
+* [ ] Performance testing with large deployments

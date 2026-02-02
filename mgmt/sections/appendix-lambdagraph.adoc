@@ -1,0 +1,28 @@
+== Appendix C: LambdaGraph Concepts Quick Reference
+
+This appendix summarizes key λG concepts used throughout this plan.
+
+=== Types
+* `record{f₀ : t₀, f₁ : t₁, ...}` - Named product types
+* `union{v₀ : t₀, v₁ : t₁, ...}` - Tagged sum types (discriminated unions)
+* `[t]` - List types
+* `t?` - Optional types
+* `∀v.t` - Polymorphic types
+
+=== Terms
+* `record_v{f₀ = e₀, ...}` - Record construction
+* `inject_v{f = e}` - Union injection (variant)
+* `project_v{f}` - Record field projection
+* `cases_v{f₀ = e₀, ...}` - Pattern matching on unions
+* `let v₀ = e₀, ... in e` - Mutually recursive bindings (graph structure)
+
+=== Transformations
+* **Coder**: `{ encode : a → b, decode : b → a }` - Bidirectional transformation
+* **Type Adapter**: `adaptType_M : Type → (Type_M, Term → Term_M, Term_M → Term)`
+* **Model**: Schema + language constraints + conformance relation
+
+=== Graph Correspondence
+* Let-bound names → Graph element IDs
+* Let-bound values → Graph element values  
+* Dependencies between bindings → Graph edges (projections)
+* Let-body → Graph metadata/root

@@ -1,0 +1,83 @@
+== Phase 2: Construct Hydra Schema Definitions for SysMLv2
+
+=== 2.1 SysMLv2 Metamodel Analysis
+
+* [ ] Study the SysMLv2 specification (OMG SysML v2)
+* [ ] Identify core metamodel elements:
+** KerML (Kernel Modeling Language) base types
+** SysML extensions and specializations
+* [ ] Document element relationships and constraints
+* [ ] Map SysMLv2 types to λG type system:
+** SysML Classes → λG record types
+** SysML Enumerations → λG union types
+** SysML Associations → λG record types with element references
+** SysML Multiplicities → λG list/optional types
+
+=== 2.2 Hydra Environment Setup
+
+* [ ] Install Hydra tooling (Haskell)
+* [ ] Configure Hydra project structure
+* [ ] Set up development environment for schema authoring
+* [ ] Create test harness for schema validation
+
+=== 2.3 Core Schema Definitions (λG-Core Style)
+
+Define SysML types following λG-Core conventions:
+
+[source,haskell]
+----
+include::{haskell-dir}Sysml/Core.hs[]
+----
+
+* [ ] Define structural elements:
+** Package, Namespace, Import
+** Part, Item, Connection
+** Port, Interface, Flow
+* [ ] Define behavioral elements:
+** Action, Activity, ControlFlow
+** State, Transition, StateAction
+** Sequence, Interaction, Message
+* [ ] Define requirement elements:
+** Requirement, Constraint
+** Concern, Stakeholder
+** Verification, Validation
+
+=== 2.4 Relationships and References (λG Projections)
+
+Model element relationships following λG's projection pattern:
+
+* [ ] Define ElementRef as dependency paths:
+[source,haskell]
+----
+include::{haskell-dir}Sysml/References.hs[]
+----
+
+* [ ] Model relationship types as λG record types:
+** Specialization/Generalization
+** Composition/Aggregation (ownership)
+** Dependency/Allocation
+* [ ] Handle bidirectional references via paired projections
+* [ ] Implement qualified name resolution (λG letBinding paths)
+
+=== 2.5 Constraints (λG Appendix C Patterns)
+
+Apply λG constraint patterns to SysML:
+
+* [ ] Cardinality constraints:
+** Minimum/maximum element counts per container
+** Relationship multiplicity bounds
+* [ ] Value constraints:
+** String patterns for names (regex)
+** Numeric ranges for multiplicities
+* [ ] Path equations for semantic relationships:
+[source,haskell]
+----
+include::{haskell-dir}Sysml/Constraints.hs[]
+----
+
+=== 2.6 Validation and Testing
+
+* [ ] Create Hydra schema validators
+* [ ] Test against sample SysMLv2 models
+* [ ] Verify round-trip consistency (λG bijection property)
+* [ ] Document schema usage patterns

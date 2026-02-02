@@ -1,0 +1,73 @@
+== Phase 6: Construct Converter from SysML to Kubernetes Manifests
+
+=== 6.1 Code Generation (continued)
+
+* [ ] Generate SysML → K8s transformation code (encode direction)
+* [ ] Reuse Hydra schema definitions
+* [ ] Integrate with syster parser for SysML input
+
+=== 6.2 Transformation Implementation
+
+* [ ] Implement SysML → K8s converter:
+** Parse SysMLv2 input (via syster) into λG terms
+** Validate against SysML λG schema
+** Apply encode functions from coders
+** Generate K8s YAML manifests
+
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}converters/sysml_to_k8s.py[]
+----
+endif::env-python[]
+
+* [ ] Support generation options:
+** Target K8s API version
+** Resource naming strategies
+** Label and annotation policies
+
+=== 6.3 Output Generation
+
+* [ ] Generate well-formed K8s manifests (valid λG terms in K8s model)
+* [ ] Support multiple output formats:
+** Single file with document separators
+** Directory structure matching namespaces
+** Kustomize-compatible layouts
+** Helm chart generation
+
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}output/k8s_writer.py[]
+----
+endif::env-python[]
+
+* [ ] Include comments/annotations for traceability
+
+=== 6.4 CLI and Integration
+
+* [ ] Build command-line interface:
+** `sysml2k8s <model.sysml> [-o manifests/]`
+* [ ] Add options:
+** `--api-version` - target K8s API version
+** `--format` - output format (single/dir/kustomize/helm)
+** `--dry-run` - validate without writing
+** `--diff` - show changes from existing manifests
+* [ ] Create library API for programmatic use
+* [ ] IDE integration via syster LSP extensions
+
+=== 6.5 End-to-End Testing
+
+* [ ] Create comprehensive test suite
+* [ ] Test round-trip: SysML → K8s → SysML (decode . encode ≈ id)
+* [ ] Test round-trip: K8s → SysML → K8s (encode . decode ≈ id)
+* [ ] Validate generated manifests with kubectl
+
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}tests/test_e2e.py[]
+----
+endif::env-python[]
+
+* [ ] Integration tests with live clusters (optional)

@@ -1,0 +1,57 @@
+=== Theoretical Foundation: LambdaGraph
+
+The project leverages the LambdaGraph (λG) data model, which establishes an isomorphism between
+typed lambda calculus and labeled hypergraphs. Key concepts from the LambdaGraph specification
+(Shinavier) that inform this project:
+
+==== Core Principles
+
+* **Programs as Graphs**: In LambdaGraph, programs are graphs and graphs are programs. This
+  correspondence enables type-safe, composable transformations across diverse data models.
+
+* **Type-Directed Transformations**: The λG type system (based on Hindley-Milner with extensions
+  for nominal types) enables automatic inference and validation of transformations.
+
+* **Lexical Graph Structure**: Let-terms in λG map directly to graph structures where:
+** Binding names → Element IDs (vertex/edge identifiers)
+** Binding terms → Element values (properties)
+** Dependencies → Projections (edges between elements)
+
+==== Type System Features
+
+λG-Core provides these type constructors relevant to our schemas:
+
+[source]
+----
+Type := union{
+  variable : V,           -- Type variables for polymorphism
+  forall : ForallType,    -- Universal quantification
+  function : FunctionType, -- Function types (a → b)
+  record : [FieldType],   -- Named product types
+  union : [FieldType],    -- Tagged sum types (discriminated unions)
+  wrap : Type,            -- Newtype wrappers
+  list : Type,            -- Homogeneous lists
+  optional : Type,        -- Maybe/Option types
+  annotated : AnnotatedType -- Types with metadata
+}
+----
+
+==== Transformation Architecture
+
+LambdaGraph defines several transformation mechanisms we will use:
+
+1. **Coders**: Bidirectional transformations with encode/decode functions
+   - Type signature: `Coder a b = { encode : a → b, decode : b → a }`
+   - Compose to form transformation pipelines
+
+2. **Type Adapters**: `adaptType_M : Type → (Type_M, Term → Term_M, Term_M → Term)`
+   - Finds appropriate substitute types for target model M
+   - Returns bidirectional term transformation functions
+
+3. **Language Constraints**: Declarative specifications of what types/terms a model supports
+   - Enables automatic adapter generation for unsupported constructs
+
+4. **Paired Models**: `(M_D, M_S, conformsTo_{D,S})` combining:
+   - Data model M_D
+   - Schema model M_S  
+   - Conformance relation between them

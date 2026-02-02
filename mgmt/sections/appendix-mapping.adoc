@@ -1,0 +1,54 @@
+== Appendix A: SysML to Kubernetes Mapping Reference
+
+[cols="2,2,3"]
+|===
+|SysML Concept |Kubernetes Resource |Notes
+
+|Package
+|Namespace
+|Top-level organizational unit
+
+|Part (with multiplicity)
+|Deployment
+|Replicas from multiplicity
+
+|Part (singleton)
+|Pod
+|Direct pod when multiplicity = 1
+
+|Item
+|ConfigMap
+|Data items and configuration
+
+|Connection
+|Service
+|Connectivity between parts
+
+|Port
+|ContainerPort / ServicePort
+|Typed interaction point
+
+|Flow
+|NetworkPolicy
+|Data/control flow constraints
+
+|Constraint (resource)
+|ResourceQuota / LimitRange
+|Resource constraints
+
+|Requirement
+|Annotation
+|Stored as metadata
+
+|Action (periodic)
+|CronJob
+|Scheduled actions
+
+|Action (one-shot)
+|Job
+|Batch processing
+
+|State Machine
+|Deployment Strategy
+|Rolling update, recreate
+|===

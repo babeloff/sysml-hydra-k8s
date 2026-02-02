@@ -1,0 +1,10 @@
+== Appendix E: References
+
+* https://github.com/jade-codes/syster[Syster - SysMLv2 Parser]
+* https://docs.pydantic.dev/[Pydantic - Data Validation]
+* https://yaml.readthedocs.io/en/latest/[ruamel.yaml - YAML Library]
+* https://github.com/CategoricalData/hydra[Hydra - Graph Programming Language]
+* https://www.omg.org/spec/SysML/2.0/[OMG SysMLv2 Specification]
+* https://kubernetes.io/docs/reference/kubernetes-api/[Kubernetes API Reference]
+* Shinavier, J. "The LambdaGraph Data Model" - Theoretical foundation for Hydra
+* Shinavier, J., Wisnesky, R., Meyers, J.G. "Algebraic Property Graphs" (arXiv:1909.04881)

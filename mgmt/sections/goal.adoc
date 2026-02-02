@@ -1,0 +1,7 @@
+== Project Goal
+
+Construct converters from SysML to Kubernetes Manifests.
+
+This project will produce a suite of open-source converters from SysMLv2 to Kubernetes Manifests.
+The approach leverages Hydra's schema-driven transformation capabilities to create bidirectional
+mappings between the two domains.

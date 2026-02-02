@@ -1,0 +1,23 @@
+== Technology Stack
+
+=== Core Dependencies
+
+* **Syster** (https://github.com/jade-codes/syster) - Rust-based SysMLv2/KerML parser providing:
+** Parser and AST generation
+** Semantic analysis
+** Language Server Protocol support
+** CLI tooling
+
+* **Serde** (https://serde.rs/) - Rust serialization/deserialization framework
+
+* **serde-saphyr** (https://crates.io/crates/serde-saphyr) - Type-driven YAML serialization without intermediate representation:
+** Direct deserialization into Rust types
+** Solves the "Norway problem" via explicit typing
+** Configurable duplicate key handling
+** Resource budgets for safety
+
+* **Hydra** (https://github.com/CategoricalData/hydra) - Functional graph programming language:
+** LambdaGraph data model (programs are graphs, graphs are programs)
+** DSLs for schema and mapping definitions
+** Coders for format transformations (JSON, YAML, Protobuf, etc.)
+** Code generation for Haskell, Java, Python, Scala

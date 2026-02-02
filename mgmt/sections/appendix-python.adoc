@@ -1,0 +1,98 @@
+== Appendix D: Python-Specific Implementation Notes
+
+=== Type System Mapping
+
+[cols="2,3,3"]
+|===
+|λG Concept |Python Implementation |Notes
+
+|Record types
+|`pydantic.BaseModel`
+|With `model_validate()`, `model_dump()`
+
+|Union types
+|`typing.Union` + discriminator
+|Pydantic `Discriminator` for tagged unions
+
+|Optional types
+|`typing.Optional[T]`
+|Equivalent to `Union[T, None]`
+
+|List types
+|`list[T]`
+|Generic list with type parameter
+
+|Map types
+|`dict[K, V]`
+|Generic dict
+
+|Function types
+|`Callable[[A], B]`
+|For coder signatures
+
+|Polymorphic types
+|`TypeVar` + `Generic`
+|Runtime type erasure (use Pydantic for validation)
+|===
+
+=== Recommended Libraries
+
+[cols="2,3,2"]
+|===
+|Purpose |Library |Notes
+
+|Data validation
+|Pydantic 2.x
+|Runtime type checking, JSON Schema
+
+|YAML handling
+|ruamel.yaml
+|Round-trip preservation
+
+|CLI
+|Typer + Rich
+|Modern CLI with great UX
+
+|Testing
+|pytest + Hypothesis
+|Property-based testing
+
+|Type checking
+|mypy
+|Static analysis
+
+|Linting
+|ruff
+|Fast Python linter
+
+|Documentation
+|Sphinx + autodoc
+|API docs from docstrings
+|===
+
+=== LambdaGraph Concepts in Python
+
+==== Types
+* `record{f₀ : t₀, f₁ : t₁, ...}` - Named product types → Pydantic `BaseModel`
+* `union{v₀ : t₀, v₁ : t₁, ...}` - Tagged sum types → Python `Union` with discriminator
+* `[t]` - List types → `list[T]`
+* `t?` - Optional types → `Optional[T]`
+* `∀v.t` - Polymorphic types → `TypeVar` and `Generic`
+
+==== Terms
+* `record_v{f₀ = e₀, ...}` - Record construction → Pydantic model instantiation
+* `inject_v{f = e}` - Union injection → Discriminated union value
+* `project_v{f}` - Record field projection → Attribute access
+* `cases_v{f₀ = e₀, ...}` - Pattern matching → `match` statement (Python 3.10+)
+* `let v₀ = e₀, ... in e` - Mutually recursive bindings → Module-level definitions
+
+==== Transformations
+* **Coder**: `{ encode : a → b, decode : b → a }` - Bidirectional transformation class
+* **Type Adapter**: `adapt_type_m(T) -> (T_m, encode, decode)` - Type translation
+* **Model**: Schema + language constraints + conformance relation
+
+==== Graph Correspondence
+* Let-bound names → Graph element IDs
+* Let-bound values → Graph element values  
+* Dependencies between bindings → Graph edges (projections)
+* Let-body → Graph metadata/root

@@ -1,0 +1,62 @@
+== Phase 4: Define Mappings Between SysML and Kubernetes Manifests
+
+=== 4.1 Conceptual Mapping Design
+
+Establish mapping using λG's Coder pattern:
+
+[cols="2,2,3"]
+|===
+|SysML Concept |Kubernetes Resource |Mapping Notes
+
+|Package
+|Namespace
+|Direct 1:1 mapping; package hierarchy flattens
+
+|Part (multiplicity > 1)
+|Deployment
+|Multiplicity → replicas; nested parts → containers
+
+|Part (multiplicity = 1)
+|Pod
+|Singleton part maps to direct pod
+
+|Item
+|ConfigMap
+|Data items become ConfigMap entries
+
+|Connection
+|Service
+|Connection endpoints → Service selectors
+
+|Port
+|ContainerPort / ServicePort
+|Port definitions with protocol mapping
+
+|Flow
+|NetworkPolicy
+|Data flow constraints → network rules
+
+|Constraint (resource)
+|ResourceQuota / LimitRange
+|Resource constraints map directly
+
+|Requirement
+|Annotation
+|Requirements stored as metadata annotations
+
+|Action (periodic)
+|CronJob
+|Timed actions → cron schedules
+
+|Action (one-shot)
+|Job
+|Single-execution actions
+
+|State Machine
+|Deployment Strategy
+|State transitions → rolling update config
+|===
+
+* [ ] Document mapping rationale and limitations
+* [ ] Identify one-to-many and many-to-one mappings
+* [ ] Handle unmappable constructs (with annotations for traceability)

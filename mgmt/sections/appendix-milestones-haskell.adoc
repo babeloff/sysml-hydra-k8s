@@ -1,0 +1,22 @@
+== Appendix B: Development Milestones
+
+=== Milestone 1: MVP (Phase 1 Complete)
+* SysML ↔ YAML round-trip working
+* CLI tool available
+* Basic test coverage
+
+=== Milestone 2: Schema Foundation (Phases 2-3 Complete)
+* Hydra schemas for SysML and K8s (λG-Core compliant)
+* Schema validation working
+* Documentation complete
+
+=== Milestone 3: Bidirectional Conversion (Phases 4-6 Complete)
+* Full SysML ↔ K8s conversion via Hydra coders
+* CLI tools for both directions
+* Comprehensive test suite with round-trip verification
+
+=== Milestone 4: Production Ready
+* Performance optimization
+* Error handling refinement
+* IDE integration (syster LSP)
+* Community feedback incorporated

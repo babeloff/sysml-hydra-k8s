@@ -1,0 +1,44 @@
+== Technology Stack
+
+=== Core Dependencies
+
+* **Syster** (https://github.com/jade-codes/syster) - Rust-based SysMLv2/KerML parser providing:
+** Parser and AST generation
+** Semantic analysis
+** Language Server Protocol support
+** CLI tooling
+** NOTE: Will interface with Python via PyO3 bindings or subprocess/JSON interchange
+
+* **Python YAML Libraries**:
+** `PyYAML` - Standard YAML parser
+** `ruamel.yaml` - Round-trip YAML preservation (comments, ordering)
+** `strictyaml` - Type-safe YAML (similar philosophy to serde-saphyr)
+
+* **Pydantic** (https://docs.pydantic.dev/) - Data validation using Python type annotations:
+** Runtime type checking
+** JSON Schema generation
+** Serialization/deserialization
+** Serves similar role to Serde in the Rust variant
+
+* **Hydra-Python** (https://github.com/CategoricalData/hydra) - Python implementation of Hydra:
+** LambdaGraph data model (programs are graphs, graphs are programs)
+** DSLs for schema and mapping definitions
+** Coders for format transformations (JSON, YAML, Protobuf, etc.)
+** Native Python integration
+** Status: Nearing production readiness per Hydra documentation
+
+=== Why Python-Hydra?
+
+Advantages of the Python-based approach:
+
+1. **Lower barrier to entry**: Python is more widely known than Haskell
+2. **Rich ecosystem**: Direct access to K8s client libraries, data science tools
+3. **Rapid prototyping**: Faster iteration cycles during development
+4. **Integration**: Easier integration with existing DevOps toolchains
+5. **Deployment**: Simpler packaging and distribution (pip, Docker)
+
+Trade-offs:
+
+1. **Performance**: Python is slower than Haskell/Rust for compute-intensive tasks
+2. **Type safety**: Runtime vs compile-time type checking (mitigated by Pydantic + mypy)
+3. **Hydra maturity**: Python implementation is newer than Haskell

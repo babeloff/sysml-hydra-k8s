@@ -1,0 +1,39 @@
+= SysMLv2 to Kubernetes Manifests Converter (Python-Hydra)
+:toc: left
+:toclevels: 3
+:sectnums:
+:env-python: true
+:python-dir: ../src/python/
+
+include::sections/goal.adoc[]
+
+NOTE: This is the **Python-based** variant of the plan, using `hydra-python` instead of `hydra-haskell`.
+This approach prioritizes Python's ecosystem, tooling familiarity, and rapid prototyping capabilities.
+
+include::sections/tech-stack-python.adoc[]
+
+include::sections/lambdagraph-foundation.adoc[]
+
+include::sections/phase1.adoc[]
+
+include::sections/phase2-python.adoc[]
+
+include::sections/phase3.adoc[]
+
+include::sections/phase4-base.adoc[]
+
+include::sections/phase4.adoc[]
+
+include::sections/phase5.adoc[]
+
+include::sections/phase6.adoc[]
+
+include::sections/appendix-mapping.adoc[]
+
+include::sections/appendix-milestones-python.adoc[]
+
+include::sections/appendix-lambdagraph.adoc[]
+
+include::sections/appendix-python.adoc[]
+
+include::sections/appendix-references-python.adoc[]

@@ -1,0 +1,86 @@
+== Phase 2: Construct Hydra Schema Definitions for SysMLv2
+
+=== 2.1 SysMLv2 Metamodel Analysis
+
+* [ ] Study the SysMLv2 specification (OMG SysML v2)
+* [ ] Identify core metamodel elements:
+** KerML (Kernel Modeling Language) base types
+** SysML extensions and specializations
+* [ ] Document element relationships and constraints
+* [ ] Map SysMLv2 types to λG type system:
+** SysML Classes → λG record types
+** SysML Enumerations → λG union types
+** SysML Associations → λG record types with element references
+** SysML Multiplicities → λG list/optional types
+
+=== 2.2 Hydra-Python Environment Setup
+
+* [ ] Install hydra-python:
+[source,bash]
+----
+pip install hydra-python  # or from source
+----
+
+* [ ] Configure Hydra project structure for Python:
+----
+schemas/
+├── __init__.py
+├── sysml/
+│   ├── __init__.py
+│   ├── core.py       # Core types
+│   ├── structural.py # Parts, connections
+│   ├── behavioral.py # Actions, states
+│   └── requirements.py
+└── k8s/
+    ├── __init__.py
+    ├── core.py       # ObjectMeta, TypeMeta
+    ├── workloads.py  # Pod, Deployment
+    └── networking.py # Service, Ingress
+----
+
+* [ ] Set up development environment for schema authoring
+* [ ] Create test harness for schema validation
+
+=== 2.3 Core Schema Definitions (Python-Hydra Style)
+
+Define SysML types using hydra-python conventions:
+
+[source,python]
+----
+include::{python-dir}schemas/sysml/core.py[]
+----
+
+* [ ] Define structural elements:
+** Package, Namespace, Import
+** Part, Item, Connection
+** Port, Interface, Flow
+* [ ] Define behavioral elements:
+** Action, Activity, ControlFlow
+** State, Transition, StateAction
+** Sequence, Interaction, Message
+* [ ] Define requirement elements:
+** Requirement, Constraint
+** Concern, Stakeholder
+** Verification, Validation
+
+=== 2.4 Relationships and References (λG Projections)
+
+* [ ] Model relationship types as λG record types
+* [ ] Handle bidirectional references via paired projections
+* [ ] Implement qualified name resolution
+
+=== 2.5 Constraints (λG Appendix C Patterns)
+
+Apply λG constraint patterns to SysML using Python:
+
+[source,python]
+----
+include::{python-dir}schemas/sysml/constraints.py[]
+----
+
+=== 2.6 Validation and Testing
+
+* [ ] Create Hydra schema validators
+* [ ] Test against sample SysMLv2 models
+* [ ] Verify round-trip consistency (λG bijection property)
+* [ ] Document schema usage patterns

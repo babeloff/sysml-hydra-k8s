@@ -1,0 +1,74 @@
+=== 4.2 Hydra Coder Definitions
+
+Define bidirectional transformations using hydra Coder pattern:
+
+ifdef::env-haskell[]
+[source,haskell]
+----
+include::{haskell-dir}Coders/SysmlK8s.hs[]
+----
+endif::env-haskell[]
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}coders/sysml_k8s.py[]
+----
+endif::env-python[]
+
+* [ ] Define structural mappings:
+** Package hierarchy → Namespace organization
+** Part composition → Pod/Container hierarchy
+** Connection topology → Service mesh
+* [ ] Define behavioral mappings:
+** Action sequences → Job/CronJob definitions
+** State machines → Deployment strategies
+* [ ] Define constraint mappings:
+** Resource constraints → Resource requests/limits
+** Requirements → Labels and annotations
+
+=== 4.3 Type Adapters for Cross-Model Translation
+
+Apply λG type adapter pattern for model differences:
+
+ifdef::env-haskell[]
+[source,haskell]
+----
+include::{haskell-dir}Coders/Adapters.hs[]
+----
+endif::env-haskell[]
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}coders/adapters.py[]
+----
+endif::env-python[]
+
+=== 4.4 Bidirectional Consistency (λG Round-Trip)
+
+Ensure mappings satisfy λG round-trip properties:
+
+ifdef::env-haskell[]
+[source,haskell]
+----
+include::{haskell-dir}Coders/Conformance.hs[]
+----
+endif::env-haskell[]
+ifdef::env-python[]
+[source,python]
+----
+include::{python-dir}tests/test_roundtrip.py[]
+----
+endif::env-python[]
+
+* [ ] For lossless mappings: `decode(encode(x)) == x`
+* [ ] For lossy mappings: document what is lost
+* [ ] Create mapping metadata for traceability
+* [ ] Implement conflict resolution strategies
+* [ ] Test round-trip: SysML → K8s → SysML preserves semantics
+
+=== 4.5 Mapping Validation
+
+* [ ] Create test cases for each mapping
+* [ ] Validate semantic preservation
+* [ ] Test edge cases and error conditions
+* [ ] Document mapping coverage matrix
