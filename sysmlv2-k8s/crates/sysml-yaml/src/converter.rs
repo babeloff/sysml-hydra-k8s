@@ -80,14 +80,14 @@ impl Converter {
         let yaml_model = YamlModel::from(model);
 
         // Serialize to YAML
-        let yaml = serde_yaml::to_string(&yaml_model)?;
+        let yaml = serde_saphyr::to_string(&yaml_model)?;
         Ok(yaml)
     }
 
     /// Deserialize a syster Model from YAML string
     pub fn from_yaml(&self, yaml: &str) -> Result<Model> {
         // Parse YAML into our wrapper type
-        let yaml_model: YamlModel = serde_yaml::from_str(yaml)?;
+        let yaml_model: YamlModel = serde_saphyr::from_str(yaml)?;
 
         // Convert to syster Model using our conversion method
         let model = yaml_model.to_model()?;

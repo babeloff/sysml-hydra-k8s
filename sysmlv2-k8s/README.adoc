@@ -1,0 +1,405 @@
+= SysMLv2-K8s Converter
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+Bidirectional converters between SysMLv2 models and Kubernetes manifests using Hydra's LambdaGraph-based transformation approach.
+
+== Project Structure
+
+[source]
+----
+sysmlv2-k8s/
+├── Cargo.toml              # Workspace configuration
+├── crates/
+│   ├── sysml-yaml/         # SysML ↔ YAML converter (Phase 1)
+│   ├── sysml-hydra/        # Hydra schema for SysML (Phase 2)
+│   ├── k8s-hydra/          # Hydra schema for K8s (Phase 3)
+│   └── sysml-k8s/          # Combined converter (Phase 4)
+├── examples/
+│   ├── vehicle.sysml       # Example SysMLv2 textual model
+│   └── vehicle.yaml        # Example model in YAML format
+└── schemas/
+    ├── sysml/              # Hydra SysML schemas (future)
+    └── k8s/                # Hydra K8s schemas (future)
+----
+
+== Phase 1: SysML ↔ YAML Converter
+
+The `sysml-yaml` crate provides bidirectional conversion between SysMLv2 models (using syster's interchange types) and YAML format.
+
+=== Key Features
+
+* *SysML v2 text parsing*: Parse `.sysml` and `.kerml` files directly using syster's parser
+* *Two conversion approaches*:
+** *Interchange Model*: Graph-based semantic representation (60+ element kinds) for interoperability
+** *AST-based*: Tree-based representation preserving source locations for tooling
+* *Multiple format support*: Convert between SysML text, YAML, XMI, JSON-LD, and KPAR formats
+* *Validation*: Check model structure for referential integrity
+* *Human-readable YAML*: Clean, documented YAML format with serde-saphyr (panic-free)
+
+=== Conversion Approaches
+
+The crate provides two complementary conversion approaches:
+
+[cols="1,2,2"]
+|===
+| Approach | Best For | CLI Flag
+
+| *Interchange Model*
+| Format interoperability (XMI, JSON-LD), semantic analysis, tool integration
+| `--mode model` (default)
+
+| *AST-based*
+| Source fidelity, round-tripping, IDE tooling, preserving comments/spans
+| `--mode ast`
+|===
+
+See `mgmt/sections/ast-comparison.adoc` for detailed architectural comparison.
+
+=== Building
+
+[source,bash]
+----
+# Using pixi (recommended)
+pixi run build
+pixi run build-release
+
+# Using cargo directly
+cd sysmlv2-k8s
+cargo build --release
+----
+
+=== Usage
+
+==== Convert SysML text files to YAML (Interchange Model - default)
+
+[source,bash]
+----
+pixi run sysml2yaml -- examples/vehicle.sysml -o output.yaml
+pixi run sysml2yaml -- --mode model examples/vehicle.sysml -o output.yaml
+----
+
+==== Convert SysML text files to YAML (AST-based, preserves source locations)
+
+[source,bash]
+----
+pixi run sysml2yaml -- --mode ast examples/vehicle.sysml -o output.yaml
+pixi run sysml2yaml -- --mode ast examples/vehicle.kerml -o output.yaml
+----
+
+==== Convert interchange formats to YAML
+
+[source,bash]
+----
+pixi run sysml2yaml input.xmi -o output.yaml
+pixi run sysml2yaml input.jsonld -o output.yaml
+pixi run sysml2yaml input.kpar -o output.yaml
+----
+
+==== Convert YAML to interchange formats
+
+[source,bash]
+----
+pixi run yaml2sysml input.yaml -o output.xmi -f xmi
+pixi run yaml2sysml input.yaml -o output.jsonld -f jsonld
+pixi run yaml2sysml input.yaml -o output.kpar -f kpar
+----
+
+=== CLI Options
+
+.sysml2yaml
+[cols="1,3"]
+|===
+| Option | Description
+
+| `<INPUT>`
+| Input file (`.sysml`, `.kerml`, `.xmi`, `.json`, `.jsonld`, `.kpar`, `.yaml`, `.yml`)
+
+| `-o, --output <FILE>`
+| Output YAML file (default: stdout)
+
+| `-m, --mode <MODE>`
+| Conversion mode: `model` (default) or `ast`
+
+| `--validate`
+| Validate model structure before conversion (model mode only)
+
+| `--strict`
+| Fail on warnings
+
+| `--include-spans`
+| Include source spans in output (ast mode, default: true)
+|===
+
+.yaml2sysml
+[cols="1,3"]
+|===
+| Option | Description
+
+| `<INPUT>`
+| Input YAML file
+
+| `-o, --output <FILE>`
+| Output file (required for KPAR format)
+
+| `-f, --format <FORMAT>`
+| Output format: `xmi` (default), `jsonld`, `kpar`
+
+| `--validate`
+| Validate input before conversion
+
+| `--strict`
+| Fail on warnings
+|===
+
+=== Example
+
+Given a SysML v2 text file (`vehicle.sysml`):
+
+[source,sysml]
+----
+package VehicleSystem {
+    part def Vehicle {
+        part engine : Engine[1];
+        part transmission : Transmission[1];
+        part wheel : Wheel[4];
+    }
+    
+    part def Engine {
+        attribute displacement : Real;
+        attribute maxPower : Real;
+    }
+    
+    part def Transmission {
+        attribute gearCount : Integer;
+    }
+    
+    part def Wheel {
+        attribute diameter : Real;
+    }
+}
+----
+
+Convert to YAML:
+
+[source,bash]
+----
+pixi run sysml2yaml vehicle.sysml -o vehicle.yaml
+----
+
+Output (`vehicle.yaml`):
+
+[source,yaml]
+----
+roots:
+- <uuid>
+
+elements:
+  <uuid>:
+    kind: Package
+    name: VehicleSystem
+    qualified_name: VehicleSystem
+    owned_elements:
+      - <uuid>
+      - <uuid>
+      - ...
+
+  <uuid>:
+    kind: PartDefinition
+    name: Vehicle
+    qualified_name: VehicleSystem::Vehicle
+    owner: <uuid>
+    owned_elements:
+      - <uuid>
+      - <uuid>
+      - <uuid>
+
+relationships:
+  - id: rel_1
+    kind: FeatureTyping
+    source: <uuid>
+    target: Engine
+----
+
+=== Library Usage
+
+[source,rust]
+----
+use sysml_yaml::{Converter, YamlModel};
+use syster::interchange::{Model, Element, ElementKind, ElementId};
+use std::sync::Arc;
+
+// Create a model using syster interchange types
+let mut model = Model::default();
+let pkg_id = ElementId::generate();
+let pkg = Element {
+    id: pkg_id.clone(),
+    kind: ElementKind::Package,
+    name: Some(Arc::from("MyPackage")),
+    ..Default::default()
+};
+model.elements.insert(pkg_id.clone(), pkg);
+model.roots.push(pkg_id);
+
+// Convert to YAML
+let converter = Converter::new();
+let yaml = converter.to_yaml(&model).unwrap();
+
+// Convert back to model
+let restored = converter.from_yaml(&yaml).unwrap();
+----
+
+=== Supported Element Types
+
+The converter supports all 60+ SysML v2 element kinds including:
+
+.Packages
+* Package
+* LibraryPackage
+
+.Definitions
+* PartDefinition
+* ItemDefinition
+* ActionDefinition
+* PortDefinition
+* AttributeDefinition
+* ConnectionDefinition
+* RequirementDefinition
+* ConstraintDefinition
+* StateDefinition
+* ViewDefinition
+* _and more..._
+
+.Usages
+* PartUsage
+* ItemUsage
+* ActionUsage
+* PortUsage
+* AttributeUsage
+* ConnectionUsage
+* RequirementUsage
+* ConstraintUsage
+* StateUsage
+* TransitionUsage
+* _and more..._
+
+.Relationships
+* Specialization
+* FeatureTyping
+* Subsetting
+* Redefinition
+* Membership
+* OwningMembership
+* FeatureMembership
+* Import
+* _and more..._
+
+== Pixi Tasks
+
+The project uses https://pixi.sh[pixi] for task management.
+
+.Available Tasks
+[cols="1,2,2"]
+|===
+| Task | Description | Command
+
+| `build`
+| Build debug version
+| `cargo build`
+
+| `build-release`
+| Build release version
+| `cargo build --release`
+
+| `test`
+| Run all tests
+| `cargo test`
+
+| `check`
+| Type-check without building
+| `cargo check`
+
+| `clippy`
+| Run linter
+| `cargo clippy`
+
+| `fmt`
+| Format code
+| `cargo fmt`
+
+| `fmt-check`
+| Check formatting
+| `cargo fmt --check`
+
+| `clean`
+| Clean build artifacts
+| `cargo clean`
+
+| `doc`
+| Generate documentation
+| `cargo doc --no-deps`
+
+| `sysml2yaml`
+| Run sysml2yaml CLI
+| Pass arguments after task name
+
+| `yaml2sysml`
+| Run yaml2sysml CLI
+| Pass arguments after task name
+
+| `example-model`
+| Convert example using Model mode
+| Converts `examples/vehicle.sysml` (default mode)
+
+| `example-ast`
+| Convert example using AST mode
+| Converts `examples/vehicle.sysml` with source spans
+
+| `example-yaml`
+| Convert example .yaml file
+| Converts `examples/vehicle.yaml`
+|===
+
+.Usage Examples
+[source,bash]
+----
+# Build the project
+pixi run build
+
+# Run tests
+pixi run test
+
+# Convert a SysML file
+pixi run sysml2yaml mymodel.sysml -o output.yaml
+
+# Run the example conversion
+pixi run example-sysml
+----
+
+== Testing
+
+[source,bash]
+----
+pixi run test
+----
+
+== Dependencies
+
+* *syster-base* (git) - SysML v2 parser and interchange types
+* *serde/serde-saphyr* - YAML serialization (panic-free, pure Rust)
+* *clap* - CLI argument parsing
+* *indexmap* - Order-preserving maps
+
+== Future Phases
+
+* *Phase 2*: Implement Hydra schemas for SysML elements
+* *Phase 3*: Implement Hydra schemas for Kubernetes resources
+* *Phase 4*: Build complete SysML ↔ K8s transformation pipeline
+* *Phase 5*: Add validation, optimization, and tooling
+* *Phase 6*: Production hardening and ecosystem integration
+
+== License
+
+MIT

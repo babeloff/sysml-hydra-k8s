@@ -1,0 +1,308 @@
+== AST Approaches for SysML to YAML Conversion
+
+This section compares the three possible approaches for representing SysML models
+during YAML serialization: a custom AST, the syster interchange Model, and the
+syster-base parser AST.
+
+=== Overview
+
+[cols="1,3,2,2"]
+|===
+|Approach |Description |Pros |Cons
+
+|Custom AST
+|Hand-crafted Rust structs with serde derives, designed specifically for YAML serialization
+|Full control over structure; optimized for target format; simple implementation
+|Duplicates effort; may diverge from SysML spec; no parsing support
+
+|Interchange Model
+|Syster's `Model`/`Element` types from the `interchange` module - a graph-based semantic representation
+|Well-tested; complete SysML coverage (60+ element kinds); format-agnostic design
+|Loses source locations; graph structure less intuitive in YAML; requires wrapper types for serde
+
+|Parser AST
+|Syster-base's rowan-based syntax tree from the `parser` module
+|Preserves source locations; maintains formatting/comments; direct parse result
+|No serde derives; tree structure complex for serialization; SysML/KerML variants separate
+|===
+
+=== Detailed Comparison
+
+==== Custom AST Approach
+
+A custom AST defines purpose-built Rust structs that map directly to the desired
+YAML structure:
+
+[source,rust]
+----
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Package {
+    pub name: String,
+    pub parts: Vec<Part>,
+    pub connections: Vec<Connection>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Part {
+    pub name: String,
+    pub part_type: Option<String>,
+    pub ports: Vec<Port>,
+}
+----
+
+*Advantages:*
+
+* Complete control over serialization format
+* Minimal dependencies
+* Optimized for human readability in YAML
+* Simple, self-contained implementation
+
+*Disadvantages:*
+
+* No parsing capability - requires manual construction or separate parser
+* May not cover all SysML constructs
+* Risk of specification divergence
+* Maintenance burden for SysML evolution
+
+==== Interchange Model Approach (Current Implementation)
+
+The interchange module provides a semantic, graph-based model:
+
+[source,rust]
+----
+pub struct Model {
+    pub elements: IndexMap<ElementId, Element>,
+    pub relationships: Vec<Relationship>,
+    pub roots: Vec<ElementId>,
+    pub metadata: ModelMetadata,
+}
+
+pub struct Element {
+    pub id: ElementId,
+    pub kind: ElementKind,  // 60+ variants
+    pub name: Option<Arc<str>>,
+    pub owner: Option<ElementId>,
+    pub owned_elements: Vec<ElementId>,
+    pub properties: IndexMap<Arc<str>, PropertyValue>,
+    // ...
+}
+----
+
+*Advantages:*
+
+* Comprehensive SysML v2 coverage (60+ element kinds, 16+ relationship kinds)
+* Language-agnostic (unified SysML/KerML representation)
+* Well-tested through XMI, JSON-LD, KPAR format support
+* Supports bidirectional conversion via `model_from_symbols()` and `decompile()`
+* Explicit relationship modeling
+
+*Disadvantages:*
+
+* Loses source location information
+* Graph structure with ID references less natural in YAML
+* Requires wrapper types to add serde derives (orphan rule)
+* Normalized representation may lose syntactic details
+
+*What is preserved:*
+
+* Element identity and ownership hierarchy
+* All semantic relationships (specialization, typing, subsetting, etc.)
+* Element properties and metadata
+* Qualified names and visibility
+
+*What is lost:*
+
+* Source text ranges and positions
+* Formatting and whitespace
+* Comments (unless explicitly captured)
+* Original syntactic structure
+
+==== Parser AST Approach
+
+The parser AST uses rowan's syntax tree with strongly-typed wrappers:
+
+[source,rust]
+----
+// All AST nodes wrap rowan SyntaxNode
+pub trait AstNode: Sized {
+    fn can_cast(kind: SyntaxKind) -> bool;
+    fn cast(node: SyntaxNode) -> Option<Self>;
+    fn syntax(&self) -> &SyntaxNode;
+}
+
+// Example node types
+pub struct Package(SyntaxNode);
+pub struct Definition(SyntaxNode);
+pub struct Usage(SyntaxNode);
+pub struct QualifiedName(SyntaxNode);
+----
+
+The normalized layer provides a language-agnostic abstraction:
+
+[source,rust]
+----
+pub enum NormalizedElement {
+    Package(NormalizedPackage),
+    Definition(NormalizedDefinition),
+    Usage(NormalizedUsage),
+    Import(NormalizedImport),
+    // ...
+}
+
+pub enum NormalizedDefKind {
+    Part, Item, Action, Port, Attribute,
+    Connection, Interface, Requirement,
+    // ... 29 total variants
+}
+----
+
+*Advantages:*
+
+* Preserves complete source information (TextRange, spans)
+* Maintains formatting, whitespace, and comments
+* Tree structure natural for hierarchical YAML
+* Normalized layer unifies SysML/KerML variants
+* Direct access to syntactic details
+
+*Disadvantages:*
+
+* No built-in serde derives
+* Complex type hierarchy (rowan wrappers)
+* Requires custom serialization logic
+* May expose implementation details in YAML output
+
+*What is preserved:*
+
+* Full source fidelity (locations, formatting)
+* Comments and documentation
+* Original syntactic structure
+* Language-specific variants (before normalization)
+
+*What is lost:*
+
+* Nothing at the syntax level
+* Semantic relationships are implicit (require HIR for explicit form)
+
+=== Conversion Pipeline
+
+The following diagram shows how data flows between representations:
+
+----
+                    ┌─────────────┐
+                    │ .sysml file │
+                    └──────┬──────┘
+                           │ parse
+                           ▼
+                    ┌─────────────┐
+                    │ Parser AST  │ ◄── Full source fidelity
+                    │  (rowan)    │
+                    └──────┬──────┘
+                           │ normalize
+                           ▼
+                    ┌─────────────┐
+                    │ Normalized  │ ◄── Language-agnostic
+                    │  Elements   │
+                    └──────┬──────┘
+                           │ HIR analysis
+                           ▼
+                    ┌─────────────┐
+                    │ HIR Symbols │ ◄── Semantic analysis
+                    └──────┬──────┘
+                           │ model_from_symbols()
+                           ▼
+                    ┌─────────────┐
+                    │ Interchange │ ◄── Graph-based model
+                    │    Model    │
+                    └──────┬──────┘
+                           │ serialize
+                           ▼
+                    ┌─────────────┐
+                    │    YAML     │
+                    └─────────────┘
+----
+
+=== Recommendation
+
+For the sysml-yaml converter, the **Parser AST with Normalized layer** approach
+offers the best balance:
+
+1. **Source fidelity**: Preserves locations and formatting for round-trip support
+2. **Clean structure**: Normalized elements provide unified SysML/KerML handling
+3. **Tree-based**: Natural mapping to hierarchical YAML structure
+4. **Customizable**: Can define exactly what gets serialized
+
+The implementation requires:
+
+* Custom serde-compatible types that wrap or convert from normalized elements
+* Serialization logic using serde-saphyr
+* Optional source location preservation in YAML output
+
+=== Implementation Strategy
+
+==== Phase 1: Define YAML-Compatible Types
+
+Create serde-derivable types that mirror the normalized structure:
+
+[source,rust]
+----
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct YamlPackage {
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub short_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub elements: Vec<YamlElement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub span: Option<YamlSpan>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type")]
+pub enum YamlElement {
+    Package(YamlPackage),
+    Definition(YamlDefinition),
+    Usage(YamlUsage),
+    Import(YamlImport),
+    Comment(YamlComment),
+}
+----
+
+==== Phase 2: Implement Conversion from AST
+
+[source,rust]
+----
+impl From<&NormalizedPackage> for YamlPackage {
+    fn from(pkg: &NormalizedPackage) -> Self {
+        YamlPackage {
+            name: pkg.name().to_string(),
+            short_name: pkg.short_name().map(|n| n.to_string()),
+            elements: pkg.elements()
+                .map(YamlElement::from)
+                .collect(),
+            span: Some(YamlSpan::from(pkg.syntax().text_range())),
+        }
+    }
+}
+----
+
+==== Phase 3: Use serde-saphyr for Serialization
+
+[source,rust]
+----
+use serde_saphyr::{to_string, from_str};
+
+pub fn to_yaml(model: &YamlModel) -> Result<String, Error> {
+    to_string(model).map_err(Error::from)
+}
+
+pub fn from_yaml(yaml: &str) -> Result<YamlModel, Error> {
+    from_str(yaml).map_err(Error::from)
+}
+----
+
+=== References
+
+* https://github.com/jade-codes/syster-base[syster-base repository]
+* link:phase1.adoc[Phase 1: SysML to YAML Converter]
+* https://docs.rs/rowan[rowan crate documentation]
+* https://docs.rs/serde-saphyr[serde-saphyr crate documentation]

@@ -5,8 +5,11 @@ use thiserror::Error;
 /// Errors that can occur during SysML-YAML conversion
 #[derive(Debug, Error)]
 pub enum ConversionError {
+    #[error("YAML deserialization error: {0}")]
+    YamlDeserialize(#[from] serde_saphyr::Error),
+
     #[error("YAML serialization error: {0}")]
-    YamlSerialize(#[from] serde_yaml::Error),
+    YamlSerialize(#[from] serde_saphyr::ser::Error),
 
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),

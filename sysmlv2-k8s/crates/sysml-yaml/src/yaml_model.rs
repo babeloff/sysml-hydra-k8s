@@ -480,11 +480,11 @@ mod tests {
         let yaml_model = YamlModel::from(&model);
 
         // Serialize to YAML string
-        let yaml_str = serde_yaml::to_string(&yaml_model).unwrap();
+        let yaml_str = serde_saphyr::to_string(&yaml_model).unwrap();
         println!("YAML output:\n{}", yaml_str);
 
         // Deserialize back
-        let restored_yaml: YamlModel = serde_yaml::from_str(&yaml_str).unwrap();
+        let restored_yaml: YamlModel = serde_saphyr::from_str(&yaml_str).unwrap();
 
         // Convert back to Model
         let restored_model = restored_yaml.to_model().unwrap();

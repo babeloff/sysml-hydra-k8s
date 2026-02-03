@@ -354,10 +354,10 @@ fn test_yaml_model_serde() {
     let yaml_model = YamlModel::from(&model);
 
     // Serialize to string
-    let yaml_str = serde_yaml::to_string(&yaml_model).unwrap();
+    let yaml_str = serde_saphyr::to_string(&yaml_model).unwrap();
 
     // Deserialize back
-    let restored: YamlModel = serde_yaml::from_str(&yaml_str).unwrap();
+    let restored: YamlModel = serde_saphyr::from_str(&yaml_str).unwrap();
 
     assert_eq!(yaml_model.elements.len(), restored.elements.len());
     assert_eq!(yaml_model.roots.len(), restored.roots.len());

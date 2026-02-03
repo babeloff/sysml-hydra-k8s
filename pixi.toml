@@ -22,7 +22,8 @@ sysml2yaml = { cmd = "cargo run --bin sysml2yaml", cwd = "sysmlv2-k8s" }
 yaml2sysml = { cmd = "cargo run --bin yaml2sysml", cwd = "sysmlv2-k8s" }
 
 # Example conversions
-example-sysml = { cmd = "cargo run --bin sysml2yaml -- examples/vehicle.sysml", cwd = "sysmlv2-k8s" }
+example-model = { cmd = "cargo run --bin sysml2yaml -- examples/vehicle.sysml", cwd = "sysmlv2-k8s" }
+example-ast = { cmd = "cargo run --bin sysml2yaml -- --mode ast examples/vehicle.sysml", cwd = "sysmlv2-k8s" }
 example-yaml = { cmd = "cargo run --bin sysml2yaml -- examples/vehicle.yaml", cwd = "sysmlv2-k8s" }
 
 [dependencies]
