@@ -17,9 +17,9 @@ fmt-check = { cmd = "cargo fmt --check", cwd = "sysmlv2-k8s" }
 clean = { cmd = "cargo clean", cwd = "sysmlv2-k8s" }
 doc = { cmd = "cargo doc --no-deps", cwd = "sysmlv2-k8s" }
 
-# CLI tool shortcuts
-sysml2yaml = { cmd = "cargo run --bin sysml2yaml --", cwd = "sysmlv2-k8s" }
-yaml2sysml = { cmd = "cargo run --bin yaml2sysml --", cwd = "sysmlv2-k8s" }
+# CLI tool shortcuts (use: pixi run sysml2yaml mymodel.sysml -o output.yaml)
+sysml2yaml = { cmd = "cargo run --bin sysml2yaml", cwd = "sysmlv2-k8s" }
+yaml2sysml = { cmd = "cargo run --bin yaml2sysml", cwd = "sysmlv2-k8s" }
 
 # Example conversions
 example-sysml = { cmd = "cargo run --bin sysml2yaml -- examples/vehicle.sysml", cwd = "sysmlv2-k8s" }
